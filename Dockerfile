@@ -14,4 +14,4 @@ RUN pip install --no-cache-dir -U -r requirements.txt
 
 COPY server.py .
 
-CMD gunicorn server:app --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 300
+CMD gunicorn server:app --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 8 --timeout 300
