@@ -1,5 +1,6 @@
 import os
 import shutil
+import subprocess
 import tempfile
 
 import yt_dlp
@@ -16,6 +17,27 @@ CORS(app, origins=[allowed_origin] if allowed_origin != "*" else "*")
 @app.route("/")
 def home():
     return "Video downloader API is running."
+
+
+@app.route("/debug")
+def debug():
+    """Open this page in your browser to check the server setup."""
+    deno_path = shutil.which("deno")
+    deno_version = None
+    if deno_path:
+        try:
+            deno_version = subprocess.run(
+                ["deno", "--version"], capture_output=True, text=True, timeout=10
+            ).stdout.splitlines()[0]
+        except Exception as e:
+            deno_version = f"error: {e}"
+
+    return jsonify({
+        "yt_dlp_version": yt_dlp.version.__version__,
+        "deno_found": bool(deno_path),
+        "deno_version": deno_version,
+        "ffmpeg_found": bool(shutil.which("ffmpeg")),
+    })
 
 
 @app.route("/api/formats")
